@@ -19,6 +19,7 @@ import org.springframework.web.bind.annotation.RestController;
 import com.example.CRUD.constants.ShopConstants;
 import com.example.CRUD.dto.ResponseDto;
 import com.example.CRUD.dto.ShopDto;
+import com.example.CRUD.exception.ShopAlreadyExistsException;
 import com.example.CRUD.service.iShopService;
 
 import io.swagger.v3.oas.annotations.Operation;
@@ -52,16 +53,20 @@ public class ShopController {
     })
     @PostMapping("/create")
     public ResponseEntity<ResponseDto<ShopDto>> createShop(@RequestParam(required = true) String shopName, @RequestParam(required = true) String category, @RequestParam(required = true) LocalDate establishedSince, @RequestParam(required = true) String founder){
-        try{
-            ShopDto shopCreated = this.shopService.createNewShop(shopName, category, establishedSince, founder);
-            return ResponseEntity
-                    .status(HttpStatus.CREATED)
-                    .body(new ResponseDto<ShopDto>(ShopConstants.STATUS_201, ShopConstants.MESSAGE_201, shopCreated));
-        } catch (Exception e){
-            return ResponseEntity
-                    .status(HttpStatus.CONFLICT)
-                    .body(new ResponseDto<ShopDto>(ShopConstants.STATUS_409, ShopConstants.MESSAGE_409, null));
-        }
+        // try{
+        //     ShopDto shopCreated = this.shopService.createNewShop(shopName, category, establishedSince, founder);
+        //     return ResponseEntity
+        //             .status(HttpStatus.CREATED)
+        //             .body(new ResponseDto<ShopDto>(ShopConstants.STATUS_201, ShopConstants.MESSAGE_201, shopCreated));
+        // } catch (Exception e){
+        //     return ResponseEntity
+        //             .status(HttpStatus.CONFLICT)
+        //             .body(new ResponseDto<ShopDto>(ShopConstants.STATUS_409, ShopConstants.MESSAGE_409, null));
+        // }
+        ShopDto shopCreated = this.shopService.createNewShop(shopName, category, establishedSince, founder);
+        return ResponseEntity
+                .status(HttpStatus.CREATED)
+                .body(new ResponseDto<ShopDto>(ShopConstants.STATUS_201, ShopConstants.MESSAGE_201, shopCreated));
     }
 
     @Operation(

@@ -24,4 +24,6 @@ public interface ShopRepository extends JpaRepository<MstShop, Integer> {
             """, nativeQuery = true)
     void softDeleteByShopId(@Param("id") Integer id);
 
+    boolean existsByShopNameAndCategory(String shopName, String category);
+
 }

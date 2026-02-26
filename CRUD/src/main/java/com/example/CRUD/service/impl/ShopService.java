@@ -10,6 +10,7 @@ import org.springframework.stereotype.Service;
 
 import com.example.CRUD.dto.ShopDto;
 import com.example.CRUD.entity.MstShop;
+import com.example.CRUD.exception.ShopAlreadyExistsException;
 import com.example.CRUD.mapper.ShopMapper;
 import com.example.CRUD.repository.ShopRepository;
 import com.example.CRUD.service.iShopService;
@@ -22,22 +23,46 @@ public class ShopService implements iShopService {
     private ShopRepository shopRepository;
     private ShopMapper shopMapper;
 
+    // @Override
+    // public ShopDto createNewShop(String shopName,String category,LocalDate establishedSince,String founder){
+    //     try{
+    //         ShopDto dto = new ShopDto();
+    //         dto.setShopName(shopName);
+    //         dto.setCategory(category);
+    //         dto.setEstablishedSince(establishedSince);
+    //         dto.setFounder(founder);
+    //         MstShop entity = shopMapper.toEntity(dto);
+    //         entity.setDeleted(false);
+    //         MstShop saved = shopRepository.save(entity);
+    //         return shopMapper.toDto(saved);
+    //     } catch (Exception e){
+    //         e.printStackTrace(); 
+    //         throw new RuntimeException("Failed to create shop: " + e.getMessage());
+    //     }
+    // }
+    
     @Override
-    public ShopDto createNewShop(String shopName,String category,LocalDate establishedSince,String founder){
-        try{
-            ShopDto dto = new ShopDto();
-            dto.setShopName(shopName);
-            dto.setCategory(category);
-            dto.setEstablishedSince(establishedSince);
-            dto.setFounder(founder);
-            MstShop entity = shopMapper.toEntity(dto);
-            entity.setDeleted(false);
-            MstShop saved = shopRepository.save(entity);
-            return shopMapper.toDto(saved);
-        } catch (Exception e){
-            e.printStackTrace(); 
-            throw new RuntimeException("Failed to create shop: " + e.getMessage());
+    public ShopDto createNewShop(String shopName, String category, LocalDate establishedSince, String founder) {
+        // 1. Check existence
+        boolean exists = shopRepository.existsByShopNameAndCategory(shopName, category);
+        
+        if (exists) {
+            // This will now go straight to GlobalExceptionHandler
+            throw new ShopAlreadyExistsException("Already found");
         }
+
+        // 2. Logic (No try-catch needed!)
+        ShopDto dto = new ShopDto();
+        dto.setShopName(shopName);
+        dto.setCategory(category);
+        dto.setEstablishedSince(establishedSince);
+        dto.setFounder(founder);
+
+        MstShop entity = shopMapper.toEntity(dto);
+        entity.setDeleted(false);
+        MstShop saved = shopRepository.save(entity);
+        
+        return shopMapper.toDto(saved);
     }
 
     @Override
